@@ -365,9 +365,10 @@ def test_batch_with_rotation():
 def test_concurrent_key_rotation():
     """Test thread safety with concurrent requests."""
     manager = APIKeyManager("test", auto_discover=False)
-    manager.add_key("key1")
-    manager.add_key("key2")
-    manager.add_key("key3")
+    # One more key than failing requests, so a free key always exists and
+    # no request hits the all-keys-rate-limited path this test does not cover.
+    for i in range(11):
+        manager.add_key(f"key{i}")
 
     provider = MockProvider(manager)
 
@@ -406,7 +407,7 @@ def test_concurrent_key_rotation():
         t.join()
 
     # All requests should eventually succeed (10 will retry once)
-    assert len(results) == 30
+    assert len(results) == 30, errors
     assert len(errors) == 0
 
     # Verify metrics consistency

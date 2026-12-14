@@ -63,7 +63,12 @@ class RotatingKeyChatGoogle(RotatingProviderBase):
         error_str = str(error).lower()
 
         # Check for rate limit error (429 or RESOURCE_EXHAUSTED)
-        if "429" in error_str or "resource_exhausted" in error_str or "quota exceeded" in error_str:
+        is_quota_increase_request = "quota" in error_str and "increase" in error_str
+        if (
+            "429" in error_str
+            or "resource_exhausted" in error_str
+            or ("quota exceeded" in error_str and not is_quota_increase_request)
+        ):
             # Google doesn't provide retry-after, use exponential backoff
             retry_after = self._calculate_backoff()
             return (ErrorType.RATE_LIMIT, retry_after)
@@ -73,7 +78,7 @@ class RotatingKeyChatGoogle(RotatingProviderBase):
             return (ErrorType.AUTH_ERROR, None)
 
         # Check for quota exceeded (different from rate limit)
-        elif "quota" in error_str and "increase" in error_str:
+        elif is_quota_increase_request:
             return (ErrorType.QUOTA_EXCEEDED, None)
 
         # Check if retryable

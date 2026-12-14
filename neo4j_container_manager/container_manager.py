@@ -216,19 +216,34 @@ class Neo4jContainerManager:
     async def _wait_for_neo4j_ready(self, instance: Neo4jContainerInstance, timeout: int) -> None:
         """Wait for Neo4j to be ready to accept connections."""
         start_time = asyncio.get_event_loop().time()
+        last_error: Optional[str] = None
 
         while asyncio.get_event_loop().time() - start_time < timeout:
             try:
                 health_result = await instance.health_check()
                 if health_result["status"] == "healthy":
                     return
+                last_error = health_result.get("error")
 
-            except Exception:
-                pass  # Continue waiting
+            except Exception as e:
+                last_error = str(e)
 
             await asyncio.sleep(instance.config.health_check_interval)
 
-        raise ContainerStartupError(f"Neo4j container did not become ready within {timeout} seconds")
+        raise ContainerStartupError(
+            f"Neo4j container did not become ready within {timeout} seconds. "
+            f"Last health check error: {last_error}. {self._describe_container(instance)}"
+        )
+
+    def _describe_container(self, instance: Neo4jContainerInstance) -> str:
+        """Summarize a container's state and recent logs for startup failures."""
+        try:
+            container = instance.container_ref
+            container.reload()
+            logs = container.logs(tail=30).decode("utf-8", errors="replace")
+            return f"Container status: {container.status}, state: {container.attrs.get('State')}. Recent logs:\n{logs}"
+        except Exception as e:
+            return f"Container state unavailable: {e}"
 
     async def start_for_test(self, config: Neo4jContainerConfig) -> Neo4jContainerInstance:
         """
@@ -304,9 +319,14 @@ class Neo4jContainerManager:
         """
         await self.stop(container_id)
 
-    async def cleanup_all_tests(self) -> Dict[str, bool]:
+    async def cleanup_all_tests(self, sweep_orphans: bool = True) -> Dict[str, bool]:
         """
         Clean up all test containers.
+
+        Args:
+            sweep_orphans: Also remove untracked test containers, volumes and port
+                allocations on the host. Disable it when other processes, such as
+                parallel pytest workers, may still be using their containers.
 
         Returns:
             Dictionary mapping container IDs to cleanup success status
@@ -320,6 +340,9 @@ class Neo4jContainerManager:
                 results[container_id] = True
             except Exception:
                 results[container_id] = False
+
+        if not sweep_orphans:
+            return results
 
         # Find and clean up any orphaned test containers
         try:

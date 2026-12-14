@@ -59,6 +59,7 @@ class TestNeo4jAutoSpawn:
             existing = Mock()
             existing.is_running = AsyncMock(return_value=True)
             existing.uri = "bolt://localhost:7687"
+            existing.http_uri = "http://localhost:7474"
             existing.config.username = "neo4j"
             existing.config.password = "existing123"
 
@@ -79,6 +80,7 @@ class TestNeo4jAutoSpawn:
                             username="neo4j",
                             password="existing123",
                             is_new=False,
+                            http_uri="http://localhost:7474",
                         )
 
     @pytest.mark.asyncio
@@ -94,6 +96,7 @@ class TestNeo4jAutoSpawn:
                 # Mock new container instance
                 new_instance = Mock()
                 new_instance.uri = "bolt://localhost:7687"
+                new_instance.http_uri = "http://localhost:7474"
                 new_instance.config.username = "neo4j"
                 new_instance.config.password = "newpassword123"
                 manager.start = AsyncMock(return_value=new_instance)
@@ -122,6 +125,7 @@ class TestNeo4jAutoSpawn:
                             username="neo4j",
                             password="newpassword123",
                             is_new=True,
+                            http_uri="http://localhost:7474",
                         )
 
     @pytest.mark.asyncio

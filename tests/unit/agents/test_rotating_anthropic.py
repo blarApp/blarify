@@ -16,7 +16,7 @@ def test_anthropic_rate_limit_with_retry_after() -> None:
 
     # Mock error with Retry-After
     error = Mock()
-    error.__str__ = lambda: "rate_limit_error: Your account has hit a rate limit"
+    error.__str__ = lambda _self: "rate_limit_error: Your account has hit a rate limit"
     error.response = Mock()
     error.response.headers = {"retry-after": "15"}
 

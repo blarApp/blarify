@@ -39,6 +39,10 @@ def test_parse_patch_header():
             pass
         def test_connection(self):
             pass
+        def blame_commits_for_range(self, *args, **kwargs):
+            pass
+        def blame_commits_for_nodes(self, *args, **kwargs):
+            pass
     
     controller = TestController()
     
@@ -77,6 +81,10 @@ def test_extract_change_ranges():
             pass
         def test_connection(self):
             pass
+        def blame_commits_for_range(self, *args, **kwargs):
+            pass
+        def blame_commits_for_nodes(self, *args, **kwargs):
+            pass
     
     controller = TestController()
     
@@ -99,8 +107,9 @@ def test_extract_change_ranges():
     deletions = [c for c in changes if c["type"] == "deletion"]
     additions = [c for c in changes if c["type"] == "addition"]
     
-    assert len(deletions) == 3
-    assert len(additions) == 8
+    # Consecutive lines of the same type are grouped into one range
+    assert [(c["line_start"], c["line_end"]) for c in deletions] == [(45, 47)]
+    assert [(c["line_start"], c["line_end"]) for c in additions] == [(45, 52)]
     
     # Check first deletion
     assert deletions[0]["line_start"] == 45

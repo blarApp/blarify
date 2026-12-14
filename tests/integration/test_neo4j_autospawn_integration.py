@@ -17,20 +17,24 @@ def test_full_autospawn_workflow(
     docker_check: Any,
     temp_project_dir: Path,
     cleanup_blarify_neo4j: Generator[None, None, None],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Test complete workflow with auto-spawned Neo4j container."""
     # Create test file
     test_file = temp_project_dir / "test.py"
     test_file.write_text('def hello(): return "world"')
 
+    # The create command analyzes the current working directory
+    monkeypatch.chdir(temp_project_dir)
+
     # Create mock args without Neo4j configuration
     args = Namespace(
-        path=str(temp_project_dir),
         entity_id="test",
         repo_id=None,
         neo4j_uri="",
         neo4j_username="",
         neo4j_password="",
+        neo4j_database=None,
         docs=False,
         workflows=False,
         only_hierarchy=True,
@@ -43,16 +47,12 @@ def test_full_autospawn_workflow(
     result = create.execute(args)
     assert result == 0
 
-    # Check if container exists via Docker
+    # The auto-spawned container is running
     import docker
-    from docker import errors
 
     client = docker.from_env()
-    try:
-        container = client.containers.get("blarify-neo4j-dev")
-        assert container.status == "running"
-    except errors.NotFound:
-        pytest.skip("Container not found - may be using different method")
+    container = client.containers.get("neo4j-blarify-mcp")
+    assert container.status == "running"
 
 
 @pytest.mark.asyncio
@@ -92,7 +92,7 @@ async def test_indexes_created_automatically(
         "functionNames",  # Fulltext index
         "node_id_NODE",  # Node ID index
         "entityId_INDEX",  # Entity ID index
-        "content_embeddings",  # Vector index
+        "documentation_embeddings",  # Vector index
     ]
 
     # Check each required index exists

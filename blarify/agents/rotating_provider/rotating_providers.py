@@ -197,33 +197,24 @@ class RotatingProviderBase(Runnable[Any, Any], ABC):
                     if key:
                         self.key_manager.mark_rate_limited(key, retry_after)
                         logger.warning(f"Rate limit hit for {self.get_provider_name()} key {key[:10]}...")
-                    # Clear current key to force rotation on next attempt
-                    with self._lock:
-                        self._current_key = None
 
                 elif error_type == ErrorType.AUTH_ERROR:
                     if key:
                         self.key_manager.mark_invalid(key)
                         logger.error(f"Auth failed for {self.get_provider_name()} key {key[:10]}...")
-                    # Clear current key to force rotation on next attempt
-                    with self._lock:
-                        self._current_key = None
 
                 elif error_type == ErrorType.QUOTA_EXCEEDED:
                     if key:
                         self.key_manager.mark_quota_exceeded(key)
                         logger.error(f"Quota exceeded for {self.get_provider_name()} key {key[:10]}...")
-                    # Clear current key to force rotation on next attempt
-                    with self._lock:
-                        self._current_key = None
 
                 elif error_type == ErrorType.NON_RETRYABLE:
                     # Don't retry non-retryable errors
                     logger.error(f"Non-retryable error for {self.get_provider_name()}: {str(e)}")
                     raise
                 
-                # For RETRYABLE errors, continue to next iteration without clearing current key
-                # This allows retrying with the same key for transient errors
+                # Marked keys are no longer available, so the next attempt rotates away from them.
+                # RETRYABLE errors leave the key available, so transient errors retry with the same key.
 
         # All retries exhausted
         logger.error(f"Max retries ({max_retries}) exceeded for {self.get_provider_name()}")

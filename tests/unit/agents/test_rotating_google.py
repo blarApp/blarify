@@ -180,7 +180,7 @@ def test_google_create_client() -> None:
     wrapper = RotatingKeyChatGoogle(manager, model="gemini-pro", temperature=0.7)
 
     # Mock the ChatGoogleGenerativeAI to avoid actual instantiation
-    with patch("blarify.agents.rotating_google.ChatGoogleGenerativeAI") as mock_chat:
+    with patch("blarify.agents.rotating_provider.rotating_google.ChatGoogleGenerativeAI") as mock_chat:
         _ = wrapper._create_client("test-key-123")  # noqa: SLF001
         mock_chat.assert_called_once_with(google_api_key="test-key-123", model="gemini-pro", temperature=0.7)
 

@@ -168,10 +168,10 @@ class TestToolsIntegration:
                 self.db_manager.query = mock_query
 
                 # Execute search
-                result = tool._run(query="calculator arithmetic operations", top_k=5)
+                result = tool._run(query="calculator arithmetic operations", scope_type="CLASS", top_k=5)
 
                 # Verify results
-                assert "DOCUMENTATION SEARCH RESULTS" in result
+                assert "VECTOR SEARCH RESULTS" in result
                 assert "Calculator Class" in result
                 assert "calculator.py" in result
                 assert "0.950" in result  # Similarity score
@@ -186,7 +186,7 @@ class TestToolsIntegration:
             tool = VectorSearch(db_manager=self.db_manager)
 
             # Execute search
-            result = tool._run(query="test query", top_k=5)
+            result = tool._run(query="test query", scope_type="FUNCTION", top_k=5)
 
             # Should return error message
             assert "Vector search unavailable: OPENAI_API_KEY not configured" in result
@@ -217,8 +217,8 @@ class TestToolsIntegration:
                 result = tool._run(reference_id=node_id)
 
                 # Verify results contain expected content for a class
-                assert "FILE:" in result or "No code found" in result
-                if "FILE:" in result:
+                assert "📄 NAME:" in result or "No code found" in result
+                if "📄 NAME:" in result:
                     assert node_id in result
                     assert "CLASS" in result  # Should show CLASS in labels
                     assert class_name in result  # Should show the class name
@@ -417,7 +417,7 @@ class TestToolsIntegration:
                 self.db_manager.query = mock_query
 
                 # Execute search
-                result = tool._run(query="test", top_k=10)
+                result = tool._run(query="test", scope_type="CLASS", top_k=10)
 
                 # Verify formatting
                 assert "### 1. TestClass" in result

@@ -301,8 +301,9 @@ class TestAPIKeyManager:
         manager.mark_rate_limited("key-2", retry_after=2)
         manager.mark_rate_limited("key-3", retry_after=3)
         
-        # No keys available immediately
-        assert manager.get_next_available_key() is None
+        # With every key cooling down, the one that recovers soonest is returned
+        assert manager.get_next_available_key() == "key-1"
+        assert manager.get_available_count() == 0
         
         # Wait for key-1 to become available
         time.sleep(1.1)
@@ -326,7 +327,7 @@ class TestAPIKeyManager:
         # Should still be rate limited
         assert manager.keys["key-1"].state == KeyStatus.RATE_LIMITED
         assert manager.keys["key-1"].cooldown_until is not None
-        assert result is None
+        assert result == "key-1"
     
     def test_get_key_states(self) -> None:
         """Test getting current state of all keys."""
@@ -516,8 +517,8 @@ class TestAPIKeyManagerThreadSafety:
         for t in threads:
             t.join()
         
-        # Before cooldown expiration, no keys should be available
-        assert all(key is None for key in results_before)
+        # Before cooldown expiration, every caller gets the key that recovers soonest
+        assert results_before == ["key-0"] * 10
         
         # After cooldown expiration, keys should be available
         assert len(results_after) == 10

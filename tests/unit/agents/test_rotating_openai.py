@@ -55,7 +55,7 @@ class TestRotatingKeyChatOpenAI:
 
         wrapper = RotatingKeyChatOpenAI(key_manager=manager, model="gpt-4")
 
-        with patch("blarify.agents.rotating_openai.ChatOpenAI") as mock_openai:
+        with patch("blarify.agents.rotating_provider.rotating_openai.ChatOpenAI") as mock_openai:
             wrapper._create_client("test_key_2")  # type: ignore[attr-defined]
             # Check that ChatOpenAI was called with SecretStr
             mock_openai.assert_called_once()
@@ -283,7 +283,7 @@ class TestRotatingKeyChatOpenAI:
         wrapper = RotatingKeyChatOpenAI(key_manager=manager)
 
         # Mock datetime.now to control time
-        with patch("blarify.agents.rotating_openai.datetime") as mock_dt:
+        with patch("blarify.agents.rotating_provider.rotating_openai.datetime") as mock_dt:
             # Set "now" to a specific time
             now = datetime(2024, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
             mock_dt.now.return_value = now

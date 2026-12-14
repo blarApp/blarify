@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING, Optional, Dict, List
 import psutil
 import concurrent.futures
 import os
+from contextlib import ExitStack
 from blarify.vendor.multilspy import SyncLanguageServer
 from blarify.utils.path_calculator import PathCalculator
 from .types.Reference import Reference
@@ -505,17 +506,27 @@ class LspQueryHelper:
 
         # Create async tasks for all requests
         async def batch_requests():
+            relative_paths = {
+                node: PathCalculator.get_relative_path_from_uri(root_uri=self.root_uri, uri=node.path) for node in nodes
+            }
             tasks = []
-            for node in nodes:
-                task = lsp_server.language_server.request_references(
-                    relative_file_path=PathCalculator.get_relative_path_from_uri(root_uri=self.root_uri, uri=node.path),
-                    line=node.definition_range.start_dict["line"],
-                    column=node.definition_range.start_dict["character"],
-                )
-                tasks.append((node, task))
+            with ExitStack() as open_files:
+                # Keep every file of the batch open until all requests finish. Servers that only search
+                # open files (tsserver without a tsconfig) otherwise miss cross-file references whenever
+                # the referencing file's own request has already completed and closed it.
+                for relative_path in dict.fromkeys(relative_paths.values()):
+                    open_files.enter_context(lsp_server.language_server.open_file(relative_path))
 
-            # Wait for all requests to complete
-            task_results = await asyncio.gather(*[task for _, task in tasks], return_exceptions=True)
+                for node in nodes:
+                    task = lsp_server.language_server.request_references(
+                        relative_file_path=relative_paths[node],
+                        line=node.definition_range.start_dict["line"],
+                        column=node.definition_range.start_dict["character"],
+                    )
+                    tasks.append((node, task))
+
+                # Wait for all requests to complete
+                task_results = await asyncio.gather(*[task for _, task in tasks], return_exceptions=True)
 
             # Process results
             for (node, _), result in zip(tasks, task_results):
@@ -616,17 +627,27 @@ class LspQueryHelper:
 
         # Create async tasks for all requests
         async def batch_requests():
+            relative_paths = {
+                node: PathCalculator.get_relative_path_from_uri(root_uri=self.root_uri, uri=node.path) for node in nodes
+            }
             tasks = []
-            for node in nodes:
-                task = lsp_server.language_server.request_references(
-                    relative_file_path=PathCalculator.get_relative_path_from_uri(root_uri=self.root_uri, uri=node.path),
-                    line=node.definition_range.start_dict["line"],
-                    column=node.definition_range.start_dict["character"],
-                )
-                tasks.append((node, task))
+            with ExitStack() as open_files:
+                # Keep every file of the batch open until all requests finish. Servers that only search
+                # open files (tsserver without a tsconfig) otherwise miss cross-file references whenever
+                # the referencing file's own request has already completed and closed it.
+                for relative_path in dict.fromkeys(relative_paths.values()):
+                    open_files.enter_context(lsp_server.language_server.open_file(relative_path))
 
-            # Wait for all requests to complete
-            task_results = await asyncio.gather(*[task for _, task in tasks], return_exceptions=True)
+                for node in nodes:
+                    task = lsp_server.language_server.request_references(
+                        relative_file_path=relative_paths[node],
+                        line=node.definition_range.start_dict["line"],
+                        column=node.definition_range.start_dict["character"],
+                    )
+                    tasks.append((node, task))
+
+                # Wait for all requests to complete
+                task_results = await asyncio.gather(*[task for _, task in tasks], return_exceptions=True)
 
             # Process results
             for (node, _), result in zip(tasks, task_results):

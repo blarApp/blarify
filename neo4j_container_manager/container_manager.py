@@ -319,9 +319,14 @@ class Neo4jContainerManager:
         """
         await self.stop(container_id)
 
-    async def cleanup_all_tests(self) -> Dict[str, bool]:
+    async def cleanup_all_tests(self, sweep_orphans: bool = True) -> Dict[str, bool]:
         """
         Clean up all test containers.
+
+        Args:
+            sweep_orphans: Also remove untracked test containers, volumes and port
+                allocations on the host. Disable it when other processes, such as
+                parallel pytest workers, may still be using their containers.
 
         Returns:
             Dictionary mapping container IDs to cleanup success status
@@ -335,6 +340,9 @@ class Neo4jContainerManager:
                 results[container_id] = True
             except Exception:
                 results[container_id] = False
+
+        if not sweep_orphans:
+            return results
 
         # Find and clean up any orphaned test containers
         try:

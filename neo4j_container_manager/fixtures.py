@@ -9,6 +9,7 @@ container lifecycle management and cleanup.
 from __future__ import annotations
 
 import asyncio
+import os
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, AsyncGenerator, Callable, Dict, Generator, List, Optional, TypeVar, Union
 
@@ -117,8 +118,9 @@ async def neo4j_manager() -> AsyncGenerator[Neo4jContainerManager, None]:
     try:
         yield manager
     finally:
-        # Cleanup all test containers at the end of the session
-        await manager.cleanup_all_tests()
+        # Under pytest-xdist every worker has its own session; sweeping the host
+        # would remove containers other workers are still using.
+        await manager.cleanup_all_tests(sweep_orphans="PYTEST_XDIST_WORKER" not in os.environ)
 
 
 @pytest.fixture  # type: ignore[misc]

@@ -58,9 +58,7 @@ def module_neo4j_config(request: Any) -> Neo4jContainerConfig:
         test_id=f"module_{clean_name}",
         # Optimize for test performance
         memory="512M",
-        # APOC download plus several modules starting containers at once under xdist
-        # can take well over 30s on a CI runner
-        startup_timeout=120,
+        startup_timeout=30,
         health_check_interval=1,
     )
 
@@ -84,7 +82,7 @@ async def module_neo4j_container(
     instance = await neo4j_manager.start(module_neo4j_config)
 
     # Wait for container to be fully ready
-    await neo4j_manager.wait_for_container_healthy(instance.container_id, timeout=120)
+    await neo4j_manager.wait_for_container_healthy(instance.container_id, timeout=30)
 
     try:
         yield instance

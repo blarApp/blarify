@@ -13,6 +13,7 @@ from blarify.mcp_server.config import MCPServerConfig
 from blarify.mcp_server.tools import MCPToolWrapper
 from blarify.repositories.graph_db_manager.db_manager import AbstractDbManager
 from blarify.repositories.graph_db_manager.falkordb_manager import FalkorDBManager
+from blarify.repositories.graph_db_manager.hydradb_manager import HydraDBManager
 from blarify.repositories.graph_db_manager.neo4j_manager import Neo4jManager
 
 # Import all Blarify tools
@@ -64,6 +65,16 @@ class BlarifyMCPServer:
                 raise ValueError("FalkorDB configuration incomplete")
             return FalkorDBManager(
                 uri=self.config.falkor_host,
+                repo_id=self.config.root_path,  # Use root_path as repo_id
+                entity_id=self.config.entity_id,
+            )
+        elif self.config.db_type == "hydradb":
+            return HydraDBManager(
+                uri=self.config.hydradb_uri,
+                user=self.config.hydradb_username,
+                password=self.config.hydradb_password,
+                database=self.config.hydradb_database,
+                scope=self.config.hydradb_scope,
                 repo_id=self.config.root_path,  # Use root_path as repo_id
                 entity_id=self.config.entity_id,
             )

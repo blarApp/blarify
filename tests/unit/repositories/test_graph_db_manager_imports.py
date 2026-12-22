@@ -22,6 +22,13 @@ def test_falkordb_manager_import_from_new_location():
     assert FalkorDBManager is not None
 
 
+def test_hydradb_manager_import_from_new_location():
+    """Test HydraDBManager imports from new location."""
+    from blarify.repositories.graph_db_manager import HydraDBManager
+
+    assert HydraDBManager is not None
+
+
 def test_backward_compatibility_abstract_db_manager():
     """Test old imports still work for AbstractDbManager."""
     from blarify.repositories.graph_db_manager import AbstractDbManager
@@ -56,3 +63,4 @@ def test_db_manager_module_exports():
     assert hasattr(graph_db_manager, "AbstractDbManager")
     assert hasattr(graph_db_manager, "Neo4jManager")
     assert hasattr(graph_db_manager, "FalkorDBManager")
+    assert hasattr(graph_db_manager, "HydraDBManager")

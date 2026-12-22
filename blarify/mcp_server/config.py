@@ -34,7 +34,7 @@ class MCPServerConfig(BaseModel):
     )
     
     # Database type
-    db_type: Literal["neo4j", "falkordb"] = Field(
+    db_type: Literal["neo4j", "falkordb", "hydradb"] = Field(
         default="neo4j",
         description="Type of database to use",
     )
@@ -47,6 +47,28 @@ class MCPServerConfig(BaseModel):
     falkor_port: Optional[int] = Field(
         default=None,
         description="FalkorDB port",
+    )
+
+    # HydraDB configuration (optional)
+    hydradb_uri: Optional[str] = Field(
+        default=None,
+        description="HydraDB Bolt URI",
+    )
+    hydradb_username: Optional[str] = Field(
+        default=None,
+        description="HydraDB username",
+    )
+    hydradb_password: Optional[str] = Field(
+        default=None,
+        description="HydraDB password or bearer token",
+    )
+    hydradb_database: Optional[str] = Field(
+        default=None,
+        description="HydraDB database name",
+    )
+    hydradb_scope: Optional[str] = Field(
+        default=None,
+        description="Optional HydraDB scope for Bolt tx metadata",
     )
     
     @field_validator("neo4j_uri")
@@ -95,3 +117,6 @@ class MCPServerConfig(BaseModel):
         elif self.db_type == "neo4j":
             if not self.neo4j_uri or not self.neo4j_username or not self.neo4j_password:
                 raise ValueError("Neo4j requires neo4j_uri, neo4j_username, and neo4j_password to be set")
+        elif self.db_type == "hydradb":
+            if self.hydradb_uri is not None and not self.hydradb_uri:
+                raise ValueError("HydraDB requires hydradb_uri to be set when provided")

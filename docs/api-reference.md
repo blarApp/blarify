@@ -317,6 +317,35 @@ class FalkorDBManager:
 - `detatch_delete_nodes_with_path(path)`: Delete nodes by path
 - `close()`: Close database connection
 
+### HydraDBManager
+
+Manages connections and operations with HydraDB over Bolt.
+
+```python
+class HydraDBManager:
+    def __init__(
+        self,
+        repo_id: str = None,
+        entity_id: str = None,
+        uri: str = None,
+        user: str = None,
+        password: str = None,
+        database: str = None,
+        scope: str = None,
+        max_connections: int = 50,
+        batch_size: int = 1000,
+    )
+```
+
+**Methods:**
+- `save_graph(nodes, edges)`: Save complete graph to HydraDB
+- `create_nodes(nodeList)`: Upsert nodes in batches of at most 1000
+- `create_edges(edgesList)`: Upsert relationships in batches of at most 1000
+- `detatch_delete_nodes_with_path(path)`: Delete nodes by path
+- `close()`: Close database connection
+
+HydraDB node identity is a non-negative integer `id`. `HydraDBManager` maps Blarify `node_id` values to deterministic 60-bit ids and stores the original Blarify attributes as node properties. Empty passwords are allowed for local unauthenticated development.
+
 ## Relationships
 
 ### Relationship
@@ -452,6 +481,13 @@ The following environment variables can be used for configuration:
 - `FALKORDB_PORT`: FalkorDB port (default: 6379)
 - `FALKORDB_USERNAME`: FalkorDB username
 - `FALKORDB_PASSWORD`: FalkorDB password
+
+### HydraDB Configuration
+- `HYDRADB_URI`: HydraDB Bolt URI (default: bolt://127.0.0.1:7687)
+- `HYDRADB_USERNAME`: HydraDB username (default: neo4j)
+- `HYDRADB_PASSWORD`: HydraDB password or bearer token (empty for local development)
+- `HYDRADB_DATABASE`: HydraDB database name (default: default)
+- `HYDRADB_SCOPE`: Optional scope forwarded as Bolt `tx_metadata`
 
 ### General Configuration
 - `ROOT_PATH`: Default root path for analysis

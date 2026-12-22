@@ -190,6 +190,32 @@ graph = builder.build(
 db_manager.close()
 ```
 
+### Using HydraDB
+
+```python
+from blarify.prebuilt.graph_builder import GraphBuilder
+from blarify.repositories.graph_db_manager.hydradb_manager import HydraDBManager
+
+db_manager = HydraDBManager(
+    uri="bolt://127.0.0.1:7687",
+    user="neo4j",
+    password="",
+    database="default",
+    repo_id="my-repo",
+    entity_id="my-org",
+)
+
+builder = GraphBuilder(
+    root_path="/path/to/your/project",
+    db_manager=db_manager,
+)
+
+graph = builder.build(save_to_db=True)
+db_manager.close()
+```
+
+HydraDB writes nodes and edges with batched `UNWIND ... MERGE` statements and does not require the Neo4j APOC plugin. Set `HYDRADB_SCOPE` or pass `scope=` when several repositories share one cluster.
+
 ### Incremental Update
 
 For efficient updates when only specific files have changed:

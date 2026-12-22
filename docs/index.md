@@ -116,6 +116,7 @@ Query & Visualization → Insights & Analysis
 | **FalkorDB** | ✅ Recommended | Beginners, fast setup |
 | **Neo4j** | ✅ Full Support | Production, advanced queries |
 | **AuraDB** | ✅ Cloud | Managed Neo4j service |
+| **HydraDB** | ✅ Bolt support | Shared clusters, APOC-free writes |
 
 ## 📈 Performance Characteristics
 

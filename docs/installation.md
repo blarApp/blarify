@@ -17,6 +17,7 @@ Blarify requires a graph database to store and visualize your code relationships
 
 - **[FalkorDB](https://falkordb.com/)** (Recommended for beginners)
 - **[Neo4j](https://neo4j.com/)** (Self-hosted or AuraDB)
+- **[HydraDB](https://github.com/hydra-db/hydradb)** (Bolt-compatible property graph)
 
 ## Installation Methods
 
@@ -136,6 +137,21 @@ NEO4J_PASSWORD=your_password
 # NEO4J_URI=neo4j+s://your-instance.databases.neo4j.io
 ```
 
+### Option 3: HydraDB
+
+HydraDB speaks the Bolt protocol, so Blarify connects with the existing Neo4j Python driver. Local development can run without a password.
+
+#### Environment Variables for HydraDB
+
+```env
+HYDRADB_URI=bolt://127.0.0.1:7687
+HYDRADB_USERNAME=neo4j
+HYDRADB_PASSWORD=
+HYDRADB_DATABASE=default
+# Optional: isolate repositories or runs that share one cluster
+# HYDRADB_SCOPE=my-scope
+```
+
 ## Language Server Setup
 
 Blarify uses Language Server Protocol (LSP) for advanced code analysis. Some language servers are installed automatically, while others may need manual setup.
@@ -215,6 +231,19 @@ try:
     manager.close()
 except Exception as e:
     print(f"❌ Neo4j connection failed: {e}")
+```
+
+#### For HydraDB:
+```python
+# test_hydradb.py
+from blarify.repositories.graph_db_manager.hydradb_manager import HydraDBManager
+
+try:
+    manager = HydraDBManager(repo_id="test", entity_id="test")
+    print("✅ HydraDB connection successful")
+    manager.close()
+except Exception as e:
+    print(f"❌ HydraDB connection failed: {e}")
 ```
 
 ### 3. Test Simple Graph Building
@@ -328,6 +357,13 @@ FALKORDB_PASSWORD=
 NEO4J_URI=bolt://localhost:7687
 NEO4J_USERNAME=neo4j
 NEO4J_PASSWORD=your_password
+
+# HydraDB Configuration
+HYDRADB_URI=bolt://127.0.0.1:7687
+HYDRADB_USERNAME=neo4j
+HYDRADB_PASSWORD=
+HYDRADB_DATABASE=default
+# HYDRADB_SCOPE=
 
 # Logging
 LOG_LEVEL=INFO
